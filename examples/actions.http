@@ -125,3 +125,65 @@ Content-Type: application/json
   "finish": 1796850000,
   "deadline": 1796849900
 }
+
+###
+
+# 补电名册：查一个摊位的供电时段外秒数
+POST {{base}}/v1/actions/check-compensation-eligibility
+Content-Type: application/json
+
+{
+  "stream": "comp-round",
+  "threshold_seconds": 60,
+  "stalls": [
+    {"stall": "jia", "furnace": "stove-main", "measurement": 2}
+  ]
+}
+
+###
+
+# 发布补电名册：每家带自己的补电班，写下愿意换来的班
+POST {{base}}/v1/actions/publish-compensation-roster
+Content-Type: application/json
+
+{
+  "roster_id": "comp-r1",
+  "stream": "comp-round",
+  "threshold_seconds": 60,
+  "stalls": [
+    {"stall": "jia", "furnace": "stove-main", "measurement": 2,
+     "own_shift": "A", "accepts": ["B", "C"], "savings": {"B": 100, "C": 30}},
+    {"stall": "yi", "furnace": "stove-main", "measurement": 2,
+     "own_shift": "B", "accepts": ["A"], "savings": {"A": 5}},
+    {"stall": "bing", "furnace": "stove-main", "measurement": 2,
+     "own_shift": "C", "accepts": ["D"], "savings": {"D": 50}},
+    {"stall": "ding", "furnace": "stove-main", "measurement": 2,
+     "own_shift": "D", "accepts": ["A"], "savings": {"A": 40}}
+  ],
+  "blocking_caps": [0, 2],
+  "corrections": [
+    {"correction": "yi-late", "readings": [{"stall": "yi", "measurement": 2}]}
+  ]
+}
+
+###
+
+# 取班：凭摊位整圈兑现（返回兑班号）
+POST {{base}}/v1/actions/redeem-compensation-shift
+Content-Type: application/json
+
+{
+  "roster_id": "comp-r1",
+  "stall": "bing",
+  "redeemed_at": 1796847700
+}
+
+###
+
+# 凭兑班号回读那一圈谁交了什么班、谁拿到它、盖的章与名册版本
+POST {{base}}/v1/actions/inspect-compensation-receipt
+Content-Type: application/json
+
+{
+  "receipt": "rc-0000000000000000"
+}

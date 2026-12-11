@@ -46,6 +46,8 @@ service/             业务服务包
     dispatches.py      Create recommendations against a precise evidence revision and release only current clean plans.
     inventory.py       Compile source rows into immutable releases and activate them conditionally.
     kitchen_load.py    Rank complete public-kitchen preparation alternatives under doorway and load budgets.
+    compensation.py    Pure rules: outside-window firing seconds and swap-ring matching.
+    power_roster.py    Publish compensation rosters, stamp swap rings, redeem claims, apply corrections.
     observations.py    Ingest ordered, immutable snapshots of measurements made during one operation.
     workflow.py        Connect measured operation evidence to incident reports and live decisions.
 tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
@@ -63,4 +65,5 @@ Makefile             test、demo 和 run 快捷命令
 
 - [HTTP 接口](docs/API.md)与[HTTP 示例请求](examples/actions.http)
 - [端到端演示](docs/SCENARIO.md)
+- [补电名册与换班](docs/COMPENSATION.md)
 - [备份与恢复](docs/OPERATIONS.md)

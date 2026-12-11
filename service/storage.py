@@ -43,6 +43,23 @@ class Storage:
         finally:
             db.close()
 
+    @contextmanager
+    def read_connection(self):
+        """A short-lived read-only connection.
+
+        In WAL mode a reader never waits for the writer's reserved lock and a
+        writer never blocks readers, so roster readbacks stay on the fast path
+        even while a claim or correction transaction is committing.
+        """
+        uri = f"file:{self.path.as_posix()}?mode=ro"
+        db = sqlite3.connect(uri, timeout=5, isolation_level=None, uri=True)
+        db.row_factory = sqlite3.Row
+        try:
+            db.execute("PRAGMA query_only=ON")
+            yield db
+        finally:
+            db.close()
+
     @staticmethod
     @contextmanager
     def transaction(db):

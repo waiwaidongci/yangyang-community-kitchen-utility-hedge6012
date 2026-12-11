@@ -13,10 +13,12 @@ Action = Callable[[sqlite3.Connection, dict], dict]
 
 
 class Application:
-    def __init__(self, path, configure, actions: Mapping[str, Action], replay_actions=None):
+    def __init__(self, path, configure, actions: Mapping[str, Action], replay_actions=None,
+                 read_actions=()):
         self.storage = Storage(path, configure)
         self.actions = dict(actions)
         self.replay_actions = set(self.actions if replay_actions is None else replay_actions)
+        self.read_actions = set(read_actions)
 
     def dispatch(self, action, data, request_id=None):
         operation = self.actions.get(action)
@@ -26,6 +28,25 @@ class Application:
             raise ServiceError(400, "invalid_request_id", "Use 1–128 identifier characters")
         if action not in self.replay_actions:
             request_id = None  # Recheck volatile state and permission changes.
+        # Pure read actions use a read-only WAL connection: they neither take
+        # the writer lock nor write audit rows, so they stay fast under updates.
+        # A single explicit read transaction makes every statement in the action
+        # see one committed roster version, even while a claim is committing.
+        if action in self.read_actions and request_id is None:
+            with self.storage.read_connection() as db:
+                try:
+                    db.execute("BEGIN")
+                    result = operation(db, data)
+                    db.commit()
+                except (ValueError, KeyError, TypeError) as exc:
+                    db.rollback()
+                    raise ServiceError(422, "invalid_action_input", str(exc)) from exc
+                except BaseException:
+                    db.rollback()
+                    raise
+                if not isinstance(result, dict):
+                    raise TypeError(f"Action {action} returned a non-object result")
+                return result, False
         digest = payload_hash(data)
         with self.storage.connection() as db:
             try:

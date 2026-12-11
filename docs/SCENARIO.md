@@ -18,3 +18,15 @@
 | 12 | `release-preparation-slots` | `status`、`revision` |
 | 13 | `inspect-release` | `current_validity` |
 | 14 | `diagnose-incidents` | `incident_count` |
+
+## 补电名册
+
+补电资格与换班见[补电名册](COMPENSATION.md)。最小闭环：
+
+| 步骤 | 动作 | 核对字段或状态 |
+| --- | --- | --- |
+| 1 | `check-compensation-eligibility` | `stalls[].outside_seconds`、`eligible` |
+| 2 | `publish-compensation-roster` | `published.moved`、`blocking_caps`、`savings_today` |
+| 3 | `redeem-compensation-shift` | `receipt`、`stamp` |
+| 4 | `inspect-compensation-receipt` | `transfers`、`roster_version` |
+| 5 | `correct-power-roster` | `version`、`published.moved` |

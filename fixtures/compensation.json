@@ -1,0 +1,231 @@
+[
+  {
+    "action": "stage-kitchen-utility-capacity",
+    "data": {
+      "feed": "compensation-sheet",
+      "rows": [
+        {
+          "id": "stove-main",
+          "zone": "east",
+          "categories": [
+            "stew"
+          ],
+          "peak_kw": 10,
+          "from_at": 1796845600,
+          "until_at": 1796855400,
+          "readiness": 7,
+          "wash_seconds": 60
+        },
+        {
+          "id": "oven-west",
+          "zone": "east",
+          "categories": [
+            "bread"
+          ],
+          "peak_kw": 10,
+          "from_at": 1796845600,
+          "until_at": 1796855400,
+          "readiness": 7,
+          "wash_seconds": 60
+        }
+      ]
+    },
+    "expect": {
+      "accepted": 2
+    }
+  },
+  {
+    "action": "publish-kitchen-prep-capacity",
+    "data": {
+      "feed": "compensation-sheet",
+      "expected_version": 0,
+      "reason": "补电名册前置目录"
+    },
+    "expect": {
+      "version": 1
+    }
+  },
+  {
+    "action": "measure-kitchen-furnace-load",
+    "data": {
+      "stream": "comp-round",
+      "inventory_version": 1,
+      "revision": 1,
+      "observed_at": 1796847600,
+      "measurements": [
+        {
+          "event": "stew-baseline",
+          "bench": "stove-main",
+          "category": "stew",
+          "start_at": 1796846500,
+          "end_at": 1796847100,
+          "kw": 6
+        }
+      ]
+    },
+    "expect": {
+      "revision": 1,
+      "incident_count": 0
+    }
+  },
+  {
+    "action": "measure-kitchen-furnace-load",
+    "data": {
+      "stream": "comp-round",
+      "inventory_version": 1,
+      "revision": 2,
+      "observed_at": 1796847700,
+      "measurements": [
+        {
+          "event": "stew-early",
+          "bench": "stove-main",
+          "category": "stew",
+          "start_at": 1796845540,
+          "end_at": 1796845900,
+          "kw": 6
+        }
+      ]
+    },
+    "expect": {
+      "revision": 2,
+      "opened": 1
+    }
+  },
+  {
+    "action": "diagnose-incidents",
+    "data": {
+      "stream": "comp-round"
+    },
+    "expect": {
+      "incident_count": 1
+    }
+  },
+  {
+    "action": "check-compensation-eligibility",
+    "data": {
+      "stream": "comp-round",
+      "threshold_seconds": 60,
+      "stalls": [
+        {
+          "stall": "jia",
+          "furnace": "stove-main",
+          "measurement": 2
+        },
+        {
+          "stall": "yi",
+          "furnace": "oven-west",
+          "measurement": 1
+        }
+      ]
+    },
+    "expect": {
+      "threshold_seconds": 60
+    }
+  },
+  {
+    "action": "publish-compensation-roster",
+    "data": {
+      "roster_id": "comp-r1",
+      "stream": "comp-round",
+      "threshold_seconds": 60,
+      "stalls": [
+        {
+          "stall": "jia",
+          "furnace": "stove-main",
+          "measurement": 2,
+          "own_shift": "A",
+          "accepts": [
+            "B",
+            "C"
+          ],
+          "savings": {
+            "B": 100,
+            "C": 30
+          }
+        },
+        {
+          "stall": "yi",
+          "furnace": "stove-main",
+          "measurement": 2,
+          "own_shift": "B",
+          "accepts": [
+            "A"
+          ],
+          "savings": {
+            "A": 5
+          }
+        },
+        {
+          "stall": "bing",
+          "furnace": "stove-main",
+          "measurement": 2,
+          "own_shift": "C",
+          "accepts": [
+            "D"
+          ],
+          "savings": {
+            "D": 50
+          }
+        },
+        {
+          "stall": "ding",
+          "furnace": "stove-main",
+          "measurement": 2,
+          "own_shift": "D",
+          "accepts": [
+            "A"
+          ],
+          "savings": {
+            "A": 40
+          }
+        }
+      ],
+      "blocking_caps": [
+        0,
+        2
+      ],
+      "corrections": [
+        {
+          "correction": "yi-late",
+          "readings": [
+            {
+              "stall": "yi",
+              "measurement": 1
+            }
+          ]
+        }
+      ]
+    },
+    "expect": {
+      "status": "published",
+      "version": 1
+    }
+  },
+  {
+    "action": "redeem-compensation-shift",
+    "data": {
+      "roster_id": "comp-r1",
+      "stall": "bing",
+      "redeemed_at": 1796848600
+    },
+    "expect": {
+      "stamp": "immediate"
+    }
+  },
+  {
+    "action": "correct-power-roster",
+    "data": {
+      "roster_id": "comp-r1",
+      "correction": "yi-late",
+      "readings": [
+        {
+          "stall": "yi",
+          "measurement": 1
+        }
+      ]
+    },
+    "expect": {
+      "version": 2
+    }
+  }
+]

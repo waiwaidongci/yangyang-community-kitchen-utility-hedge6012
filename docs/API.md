@@ -13,3 +13,9 @@ POST 请求使用 application/json 和固定 Content-Length，最多 256 KiB。�
 
 只有明确声明可重放的动作才使用 Idempotency-Key。业务读取始终重新读取状态或权限。
 审计接口只返回动作、时间和输入摘要。
+
+补电名册的动作（`publish-compensation-roster`、`read-compensation-roster`、
+`redeem-compensation-shift`、`inspect-compensation-receipt`、
+`correct-power-roster`、`check-compensation-eligibility`）见
+[补电名册](COMPENSATION.md)。其中只读动作经只读 WAL 连接应答，不取写锁，
+在读回名册与并发取班/更正并行时仍保持同一版快照。

@@ -1,7 +1,7 @@
 """Rank complete public-kitchen preparation alternatives under doorway and load budgets."""
 from collections import defaultdict
 
-from . import diagnostics as diag, inventory as fields
+from . import compensation, diagnostics as diag, inventory as fields
 
 REQUIRED = ("batches", "begin", "finish", "minimum_categories", "deadline")
 OPTIONAL = ("limit",)
@@ -50,8 +50,16 @@ def analyze(catalog, rows):
         grouped[bench["id"]].append(row)
         if row["category"] not in bench["categories"]:
             issues.append(diag.finding("category_scope", event, 1, {"bench": bench["id"], "category": row["category"]}))
-        if not bench["from_at"] <= row["start_at"] < row["end_at"] <= bench["until_at"]:
-            issues.append(diag.finding("utility_window", event, 1, {"bench": bench["id"]}))
+    # Supply-window breaches are counted in distinct firing seconds per furnace:
+    # a minute split across several rows still owes sixty seconds, concurrent
+    # pots in one second owe one, and zero-power rows owe nothing.
+    for key, data in sorted(grouped.items()):
+        bench = catalog[key]
+        seconds, spans = compensation.outside_seconds(data, key, bench["from_at"], bench["until_at"])
+        if seconds:
+            issues.append(diag.finding("utility_window", key, seconds,
+                                       {"bench": key, "from_at": bench["from_at"], "until_at": bench["until_at"],
+                                        "seconds": seconds, "intervals": [list(span) for span in spans]}))
     for key, data in sorted(grouped.items()):
         limit = catalog[key]["peak_kw"]
         low, high = min(row["start_at"] for row in data), max(row["end_at"] for row in data)
