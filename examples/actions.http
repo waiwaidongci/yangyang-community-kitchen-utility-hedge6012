@@ -1,0 +1,127 @@
+@base = http://127.0.0.1:20010
+
+GET {{base}}/health
+
+###
+
+GET {{base}}/v1/actions
+
+###
+
+# 1. Expected HTTP 200
+POST {{base}}/v1/actions/stage-kitchen-utility-capacity
+Content-Type: application/json
+
+{
+  "feed": "morning-sheet",
+  "rows": [
+    {
+      "id": "stove-main",
+      "zone": "east",
+      "categories": [
+        "stew"
+      ],
+      "peak_kw": 10,
+      "from_at": 1796845600,
+      "until_at": 1796855400,
+      "readiness": 7,
+      "wash_seconds": 120
+    },
+    {
+      "id": "oven-west",
+      "zone": "west",
+      "categories": [
+        "bread"
+      ],
+      "peak_kw": 10,
+      "from_at": 1796845600,
+      "until_at": 1796855400,
+      "readiness": 7,
+      "wash_seconds": 120
+    },
+    {
+      "id": "broken-entry",
+      "zone": "east",
+      "categories": [
+        "bread"
+      ],
+      "peak_kw": 0,
+      "from_at": 1796845600,
+      "until_at": 1796855400,
+      "readiness": 7,
+      "wash_seconds": 120
+    }
+  ]
+}
+
+###
+
+# 2. Expected HTTP 200
+POST {{base}}/v1/actions/publish-kitchen-prep-capacity
+Content-Type: application/json
+
+{
+  "feed": "morning-sheet",
+  "expected_version": 0,
+  "reason": "核对过的交班清单"
+}
+
+###
+
+# 3. Expected HTTP 200
+POST {{base}}/v1/actions/measure-kitchen-furnace-load
+Content-Type: application/json
+
+{
+  "stream": "operator-round",
+  "inventory_version": 1,
+  "revision": 1,
+  "observed_at": 1796846400,
+  "measurements": [
+    {
+      "event": "stew-baseline",
+      "bench": "stove-main",
+      "category": "stew",
+      "start_at": 1796846500,
+      "end_at": 1796846900,
+      "kw": 6
+    },
+    {
+      "event": "stew-extra",
+      "bench": "stove-main",
+      "category": "stew",
+      "start_at": 1796846900,
+      "end_at": 1796847100,
+      "kw": 6
+    }
+  ]
+}
+
+###
+
+# 4. Expected HTTP 200
+POST {{base}}/v1/actions/rank-kitchen-prep-hedges
+Content-Type: application/json
+
+{
+  "request_id": "original-plan",
+  "stream": "operator-round",
+  "batches": [
+    {
+      "batch": "bread-run",
+      "category": "bread",
+      "seconds": 500,
+      "kw": 6
+    },
+    {
+      "batch": "stew-run",
+      "category": "stew",
+      "seconds": 600,
+      "kw": 8
+    }
+  ],
+  "minimum_categories": 2,
+  "begin": 1796847500,
+  "finish": 1796850000,
+  "deadline": 1796849900
+}

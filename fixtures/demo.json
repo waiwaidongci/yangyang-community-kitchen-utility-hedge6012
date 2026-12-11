@@ -1,0 +1,303 @@
+[
+  {
+    "action": "stage-kitchen-utility-capacity",
+    "data": {
+      "feed": "morning-sheet",
+      "rows": [
+        {
+          "id": "stove-main",
+          "zone": "east",
+          "categories": [
+            "stew"
+          ],
+          "peak_kw": 10,
+          "from_at": 1796845600,
+          "until_at": 1796855400,
+          "readiness": 7,
+          "wash_seconds": 120
+        },
+        {
+          "id": "oven-west",
+          "zone": "west",
+          "categories": [
+            "bread"
+          ],
+          "peak_kw": 10,
+          "from_at": 1796845600,
+          "until_at": 1796855400,
+          "readiness": 7,
+          "wash_seconds": 120
+        },
+        {
+          "id": "broken-entry",
+          "zone": "east",
+          "categories": [
+            "bread"
+          ],
+          "peak_kw": 0,
+          "from_at": 1796845600,
+          "until_at": 1796855400,
+          "readiness": 7,
+          "wash_seconds": 120
+        }
+      ]
+    },
+    "expect": {
+      "accepted": 2
+    }
+  },
+  {
+    "action": "publish-kitchen-prep-capacity",
+    "data": {
+      "feed": "morning-sheet",
+      "expected_version": 0,
+      "reason": "核对过的交班清单"
+    },
+    "expect": {
+      "version": 1
+    }
+  },
+  {
+    "action": "measure-kitchen-furnace-load",
+    "data": {
+      "stream": "operator-round",
+      "inventory_version": 1,
+      "revision": 1,
+      "observed_at": 1796846400,
+      "measurements": [
+        {
+          "event": "stew-baseline",
+          "bench": "stove-main",
+          "category": "stew",
+          "start_at": 1796846500,
+          "end_at": 1796846900,
+          "kw": 6
+        },
+        {
+          "event": "stew-extra",
+          "bench": "stove-main",
+          "category": "stew",
+          "start_at": 1796846900,
+          "end_at": 1796847100,
+          "kw": 6
+        }
+      ]
+    },
+    "expect": {
+      "revision": 1,
+      "incident_count": 0
+    }
+  },
+  {
+    "action": "rank-kitchen-prep-hedges",
+    "data": {
+      "request_id": "original-plan",
+      "stream": "operator-round",
+      "batches": [
+        {
+          "batch": "bread-run",
+          "category": "bread",
+          "seconds": 500,
+          "kw": 6
+        },
+        {
+          "batch": "stew-run",
+          "category": "stew",
+          "seconds": 600,
+          "kw": 8
+        }
+      ],
+      "minimum_categories": 2,
+      "begin": 1796847500,
+      "finish": 1796850000,
+      "deadline": 1796849900
+    },
+    "expect": {
+      "status": "ready",
+      "revision": 1
+    }
+  },
+  {
+    "action": "measure-kitchen-furnace-load",
+    "data": {
+      "stream": "operator-round",
+      "inventory_version": 1,
+      "revision": 2,
+      "observed_at": 1796846420,
+      "measurements": [
+        {
+          "event": "stew-baseline",
+          "bench": "stove-main",
+          "category": "stew",
+          "start_at": 1796846500,
+          "end_at": 1796846900,
+          "kw": 6
+        },
+        {
+          "event": "stew-extra",
+          "bench": "stove-main",
+          "category": "stew",
+          "start_at": 1796846850,
+          "end_at": 1796847100,
+          "kw": 6
+        }
+      ]
+    },
+    "expect": {
+      "revision": 2,
+      "opened": 1
+    }
+  },
+  {
+    "action": "diagnose-incidents",
+    "data": {
+      "stream": "operator-round"
+    },
+    "expect": {
+      "incident_count": 1
+    }
+  },
+  {
+    "action": "release-preparation-slots",
+    "data": {
+      "request_id": "original-plan",
+      "receipt": "dispatch-A",
+      "operator": "lin-team",
+      "option_id": "oven-west+stove-main",
+      "released_at": 1796846470
+    },
+    "error": 409
+  },
+  {
+    "action": "rank-kitchen-prep-hedges",
+    "data": {
+      "request_id": "blocked-plan",
+      "stream": "operator-round",
+      "batches": [
+        {
+          "batch": "bread-run",
+          "category": "bread",
+          "seconds": 500,
+          "kw": 6
+        },
+        {
+          "batch": "stew-run",
+          "category": "stew",
+          "seconds": 600,
+          "kw": 8
+        }
+      ],
+      "minimum_categories": 2,
+      "begin": 1796847500,
+      "finish": 1796850000,
+      "deadline": 1796849900
+    },
+    "expect": {
+      "status": "invariant_hold",
+      "options": []
+    }
+  },
+  {
+    "action": "measure-kitchen-furnace-load",
+    "data": {
+      "stream": "operator-round",
+      "inventory_version": 1,
+      "revision": 3,
+      "observed_at": 1796846460,
+      "measurements": [
+        {
+          "event": "stew-baseline",
+          "bench": "stove-main",
+          "category": "stew",
+          "start_at": 1796846500,
+          "end_at": 1796846900,
+          "kw": 6
+        },
+        {
+          "event": "stew-extra",
+          "bench": "stove-main",
+          "category": "stew",
+          "start_at": 1796846900,
+          "end_at": 1796847100,
+          "kw": 6
+        }
+      ]
+    },
+    "expect": {
+      "revision": 3,
+      "closed": 1
+    }
+  },
+  {
+    "action": "compare-invariant-residuals",
+    "data": {
+      "stream": "operator-round",
+      "before": 2,
+      "after": 3
+    },
+    "expect": {
+      "changed_rule_count": 1
+    }
+  },
+  {
+    "action": "rank-kitchen-prep-hedges",
+    "data": {
+      "request_id": "refreshed-plan",
+      "stream": "operator-round",
+      "batches": [
+        {
+          "batch": "bread-run",
+          "category": "bread",
+          "seconds": 500,
+          "kw": 6
+        },
+        {
+          "batch": "stew-run",
+          "category": "stew",
+          "seconds": 600,
+          "kw": 8
+        }
+      ],
+      "minimum_categories": 2,
+      "begin": 1796847500,
+      "finish": 1796850000,
+      "deadline": 1796849900
+    },
+    "expect": {
+      "status": "ready",
+      "revision": 3
+    }
+  },
+  {
+    "action": "release-preparation-slots",
+    "data": {
+      "request_id": "refreshed-plan",
+      "receipt": "dispatch-A",
+      "operator": "lin-team",
+      "option_id": "oven-west+stove-main",
+      "released_at": 1796846470
+    },
+    "expect": {
+      "status": "released",
+      "revision": 3
+    }
+  },
+  {
+    "action": "inspect-release",
+    "data": {
+      "receipt": "dispatch-A"
+    },
+    "expect": {
+      "current_validity": "ready"
+    }
+  },
+  {
+    "action": "diagnose-incidents",
+    "data": {
+      "stream": "operator-round"
+    },
+    "expect": {
+      "incident_count": 0
+    }
+  }
+]
